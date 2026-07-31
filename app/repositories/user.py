@@ -17,6 +17,12 @@ class UserRepository(BaseRepository[User]):
         result = await self.session.execute(statement)
         return result.scalar_one_or_none()
 
+    async def get_by_id(
+        self,
+        user_id: int,
+    ) -> User | None:
+        return await self.session.get(User, user_id)
+
     async def create(
         self,
         *,

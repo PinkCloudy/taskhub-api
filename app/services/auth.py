@@ -1,7 +1,7 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import hash_password
+from app.core.security import hash_password, verify_password
 from app.models.user import User
 from app.repositories.user import UserRepository
 from app.schemas.auth import RegisterRequest
@@ -22,9 +22,7 @@ class AuthService:
     ) -> User:
         normalized_email = str(data.email).lower()
 
-        existing_user = await self.user_repository.get_by_email(
-            normalized_email
-        )
+        existing_user = await self.user_repository.get_by_email(normalized_email)
 
         if existing_user is not None:
             raise EmailAlreadyExistsError
@@ -42,5 +40,25 @@ class AuthService:
         except IntegrityError as exc:
             await self.session.rollback()
             raise EmailAlreadyExistsError from exc
+
+        return user
+
+    async def authenticate_user(
+        self,
+        email: str,
+        password: str,
+    ) -> User | None:
+        normalized_email = email.lower()
+
+        user = await self.user_repository.get_by_email(normalized_email)
+
+        if user is None:
+            return None
+
+        if not verify_password(
+            password,
+            user.hashed_password,
+        ):
+            return None
 
         return user

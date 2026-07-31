@@ -15,6 +15,7 @@ dependencies = [
     "alembic",
     "email-validator",
     "pwdlib[argon2]",
+    "PyJWT>=2.10,<3.0",
 ]
 
 [project.optional-dependencies]
