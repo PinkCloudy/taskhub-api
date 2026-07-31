@@ -11,6 +11,8 @@ from app.db.base import Base
 class UserRole(StrEnum):
     ADMIN = "ADMIN"
     MEMBER = "MEMBER"
+
+
 class User(Base):
     __tablename__ = "users"
 
