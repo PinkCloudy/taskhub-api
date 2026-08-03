@@ -6,6 +6,7 @@ from fastapi import FastAPI
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
+from app.db.session import engine
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +19,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     logger.info("Starting %s", settings.app_name)
 
     yield
+
+    await engine.dispose()
 
     logger.info("Stopping %s", settings.app_name)
 
