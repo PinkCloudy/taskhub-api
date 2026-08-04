@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     jwt_secret_key: str = ""
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
+    refresh_token_expire_days: int = 7
 
     @model_validator(mode="after")
     def validate_required_settings(self) -> Self:

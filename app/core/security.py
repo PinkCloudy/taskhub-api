@@ -1,5 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from uuid import uuid4
 
 import jwt
 from pwdlib import PasswordHash
@@ -42,6 +43,26 @@ def create_access_token(subject: str) -> str:
     )
 
 
+def create_refresh_token(subject: str) -> str:
+    settings = get_settings()
+    now = datetime.now(UTC)
+    expires_at = now + timedelta(days=settings.refresh_token_expire_days)
+
+    payload = {
+        "sub": subject,
+        "type": "refresh",
+        "jti": uuid4().hex,
+        "iat": now,
+        "exp": expires_at,
+    }
+
+    return jwt.encode(
+        payload,
+        settings.jwt_secret_key,
+        algorithm=settings.jwt_algorithm,
+    )
+
+
 def decode_access_token(token: str) -> dict[str, Any]:
     settings = get_settings()
 
@@ -50,3 +71,7 @@ def decode_access_token(token: str) -> dict[str, Any]:
         settings.jwt_secret_key,
         algorithms=[settings.jwt_algorithm],
     )
+
+
+def decode_token(token: str) -> dict[str, Any]:
+    return decode_access_token(token)
