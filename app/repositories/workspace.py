@@ -58,3 +58,11 @@ class WorkspaceRepository(BaseRepository[Workspace]):
         result = await self.session.execute(statement)
 
         return result.scalar_one_or_none()
+
+    async def remove_member(self, member: WorkspaceMember) -> None:
+        await self.session.delete(member)
+        await self.session.flush()
+
+    async def delete_workspace(self, workspace: Workspace) -> None:
+        await self.session.delete(workspace)
+        await self.session.flush()
