@@ -32,3 +32,7 @@ class ProjectRepository(BaseRepository[Project]):
         )
         result = await self.session.execute(statement)
         return list(result.scalars().all())
+
+    async def delete_project(self, project: Project) -> None:
+        await self.session.delete(project)
+        await self.session.flush()

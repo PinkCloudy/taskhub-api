@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.user import UserRole
 from app.models.workspace import (
     Workspace,
     WorkspaceMember,
@@ -197,7 +198,10 @@ class WorkspaceService:
         *,
         workspace_id: int,
         user_id: int,
-    ) -> WorkspaceMember:
+    ) -> WorkspaceMember | None:
+        if await self._is_admin(user_id):
+            return None
+
         member = await self.workspace_repository.get_membership(
             workspace_id=workspace_id,
             user_id=user_id,
@@ -212,14 +216,21 @@ class WorkspaceService:
         workspace_id: int,
         user_id: int,
         allowed_roles: set[WorkspaceRole],
-    ) -> WorkspaceMember:
+    ) -> WorkspaceMember | None:
+        if await self._is_admin(user_id):
+            return None
+
         member = await self.require_membership(
             workspace_id=workspace_id,
             user_id=user_id,
         )
-        if member.role not in allowed_roles:
+        if member is None or member.role not in allowed_roles:
             raise WorkspaceAccessDeniedError
         return member
+
+    async def _is_admin(self, user_id: int) -> bool:
+        user = await self.user_repository.get_by_id(user_id)
+        return user is not None and user.role is UserRole.ADMIN
 
     async def _get_workspace(self, workspace_id: int) -> Workspace:
         workspace = await self.workspace_repository.get_by_id(workspace_id)

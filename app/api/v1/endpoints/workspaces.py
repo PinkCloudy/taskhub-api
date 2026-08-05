@@ -4,6 +4,11 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies.auth import get_current_user
+from app.api.responses import (
+    AUTHENTICATED_RESPONSES,
+    MUTATION_RESPONSES,
+    RESOURCE_RESPONSES,
+)
 from app.db.session import get_db_session
 from app.models.user import User
 from app.models.workspace import Workspace, WorkspaceMember
@@ -47,7 +52,12 @@ def workspace_http_exception(exc: Exception) -> HTTPException:
     return HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Unexpected error")
 
 
-@router.post("", response_model=WorkspaceResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=WorkspaceResponse,
+    status_code=status.HTTP_201_CREATED,
+    responses=AUTHENTICATED_RESPONSES,
+)
 async def create_workspace(
     data: WorkspaceCreate,
     session: Annotated[AsyncSession, Depends(get_db_session)],
@@ -59,7 +69,11 @@ async def create_workspace(
     )
 
 
-@router.get("/{workspace_id}", response_model=WorkspaceResponse)
+@router.get(
+    "/{workspace_id}",
+    response_model=WorkspaceResponse,
+    responses=RESOURCE_RESPONSES,
+)
 async def get_workspace(
     workspace_id: int,
     session: Annotated[AsyncSession, Depends(get_db_session)],
@@ -74,7 +88,11 @@ async def get_workspace(
         raise workspace_http_exception(exc) from exc
 
 
-@router.patch("/{workspace_id}", response_model=WorkspaceResponse)
+@router.patch(
+    "/{workspace_id}",
+    response_model=WorkspaceResponse,
+    responses=MUTATION_RESPONSES,
+)
 async def update_workspace(
     workspace_id: int,
     data: WorkspaceUpdate,
@@ -91,7 +109,11 @@ async def update_workspace(
         raise workspace_http_exception(exc) from exc
 
 
-@router.delete("/{workspace_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{workspace_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=MUTATION_RESPONSES,
+)
 async def delete_workspace(
     workspace_id: int,
     session: Annotated[AsyncSession, Depends(get_db_session)],
@@ -110,6 +132,7 @@ async def delete_workspace(
     "/{workspace_id}/members",
     response_model=WorkspaceMemberResponse,
     status_code=status.HTTP_201_CREATED,
+    responses=MUTATION_RESPONSES,
 )
 async def add_workspace_member(
     workspace_id: int,
@@ -135,6 +158,7 @@ async def add_workspace_member(
 @router.patch(
     "/{workspace_id}/members/{user_id}",
     response_model=WorkspaceMemberResponse,
+    responses=MUTATION_RESPONSES,
 )
 async def update_workspace_member(
     workspace_id: int,
@@ -162,6 +186,7 @@ async def update_workspace_member(
 @router.delete(
     "/{workspace_id}/members/{user_id}",
     status_code=status.HTTP_204_NO_CONTENT,
+    responses=MUTATION_RESPONSES,
 )
 async def remove_workspace_member(
     workspace_id: int,

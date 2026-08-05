@@ -9,8 +9,12 @@ from alembic import context
 from app.core.config import get_settings
 from app.db.base import Base
 from app.models import (  # noqa: F401
+    Comment,
+    Label,
     Project,
     RefreshToken,
+    Task,
+    TaskLabel,
     User,
     Workspace,
     WorkspaceMember,

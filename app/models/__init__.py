@@ -1,5 +1,8 @@
+from app.models.comment import Comment
+from app.models.label import Label, TaskLabel
 from app.models.project import Project, ProjectStatus
 from app.models.refresh_token import RefreshToken
+from app.models.task import Task, TaskPriority, TaskStatus
 from app.models.user import User, UserRole
 from app.models.workspace import (
     Workspace,
@@ -8,6 +11,12 @@ from app.models.workspace import (
 )
 
 __all__ = [
+    "Comment",
+    "Label",
+    "TaskLabel",
+    "Task",
+    "TaskPriority",
+    "TaskStatus",
     "User",
     "UserRole",
     "RefreshToken",
