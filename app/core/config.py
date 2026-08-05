@@ -28,6 +28,17 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 7
 
+    redis_url: str = "redis://127.0.0.1:6379/0"
+    redis_cache_enabled: bool = True
+    task_cache_ttl_seconds: int = 60
+
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_use_tls: bool = True
+    email_from: str = ""
+
     @model_validator(mode="after")
     def validate_required_settings(self) -> Self:
         if not self.database_url:

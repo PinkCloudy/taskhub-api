@@ -96,6 +96,16 @@ class ProjectService:
         await self.session.refresh(project)
         return project
 
+    async def delete_project(self, *, project_id: int, user_id: int) -> None:
+        project = await self._get_project(project_id)
+        await self.workspace_service.require_roles(
+            workspace_id=project.workspace_id,
+            user_id=user_id,
+            allowed_roles={WorkspaceRole.OWNER},
+        )
+        await self.project_repository.delete_project(project)
+        await self.session.commit()
+
     async def _get_project(self, project_id: int) -> Project:
         project = await self.project_repository.get_by_id(project_id)
         if project is None:

@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.responses import REGISTER_RESPONSES, TOKEN_RESPONSES
 from app.core.config import get_settings
 from app.db.session import get_db_session
 from app.models.user import User
@@ -31,6 +32,7 @@ router = APIRouter(
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Register a new user",
+    responses=REGISTER_RESPONSES,
 )
 async def register_user(
     data: RegisterRequest,
@@ -50,7 +52,11 @@ async def register_user(
         ) from exc
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    responses=TOKEN_RESPONSES,
+)
 async def login(
     data: UserLogin,
     session: Annotated[
@@ -88,7 +94,11 @@ async def login(
     )
 
 
-@router.post("/refresh", response_model=AccessTokenResponse)
+@router.post(
+    "/refresh",
+    response_model=AccessTokenResponse,
+    responses=TOKEN_RESPONSES,
+)
 async def refresh_access_token(
     data: RefreshTokenRequest,
     session: Annotated[AsyncSession, Depends(get_db_session)],
@@ -110,7 +120,11 @@ async def refresh_access_token(
     )
 
 
-@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+@router.post(
+    "/logout",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=TOKEN_RESPONSES,
+)
 async def logout(
     data: RefreshTokenRequest,
     session: Annotated[AsyncSession, Depends(get_db_session)],

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies.auth import get_current_user
+from app.api.responses import MUTATION_RESPONSES, RESOURCE_RESPONSES
 from app.db.session import get_db_session
 from app.models.project import Project
 from app.models.user import User
@@ -27,6 +28,7 @@ def project_http_exception(exc: Exception) -> HTTPException:
     "/workspaces/{workspace_id}/projects",
     response_model=ProjectResponse,
     status_code=status.HTTP_201_CREATED,
+    responses=MUTATION_RESPONSES,
 )
 async def create_project(
     workspace_id: int,
@@ -47,6 +49,7 @@ async def create_project(
 @router.get(
     "/workspaces/{workspace_id}/projects",
     response_model=list[ProjectResponse],
+    responses=RESOURCE_RESPONSES,
 )
 async def list_projects(
     workspace_id: int,
@@ -62,7 +65,11 @@ async def list_projects(
         raise project_http_exception(exc) from exc
 
 
-@router.get("/projects/{project_id}", response_model=ProjectResponse)
+@router.get(
+    "/projects/{project_id}",
+    response_model=ProjectResponse,
+    responses=RESOURCE_RESPONSES,
+)
 async def get_project(
     project_id: int,
     session: Annotated[AsyncSession, Depends(get_db_session)],
@@ -77,7 +84,11 @@ async def get_project(
         raise project_http_exception(exc) from exc
 
 
-@router.patch("/projects/{project_id}", response_model=ProjectResponse)
+@router.patch(
+    "/projects/{project_id}",
+    response_model=ProjectResponse,
+    responses=MUTATION_RESPONSES,
+)
 async def update_project(
     project_id: int,
     data: ProjectUpdate,
@@ -97,6 +108,7 @@ async def update_project(
 @router.post(
     "/projects/{project_id}/archive",
     response_model=ProjectResponse,
+    responses=MUTATION_RESPONSES,
 )
 async def archive_project(
     project_id: int,
@@ -105,6 +117,25 @@ async def archive_project(
 ) -> Project:
     try:
         return await ProjectService(session).archive_project(
+            project_id=project_id,
+            user_id=current_user.id,
+        )
+    except (ProjectNotFoundError, WorkspaceAccessDeniedError) as exc:
+        raise project_http_exception(exc) from exc
+
+
+@router.delete(
+    "/projects/{project_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=MUTATION_RESPONSES,
+)
+async def delete_project(
+    project_id: int,
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> None:
+    try:
+        await ProjectService(session).delete_project(
             project_id=project_id,
             user_id=current_user.id,
         )
