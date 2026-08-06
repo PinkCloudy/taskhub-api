@@ -10,6 +10,46 @@ Redis, JWT authentication and role-based access control.
 - Redis 7 (optional locally; the API falls back to PostgreSQL)
 - Docker Desktop (Docker setup)
 
+## Features
+
+- [x] User registration
+- [x] JWT access and refresh tokens
+- [x] Refresh token revocation
+- [x] User profile management
+- [x] Workspace CRUD
+- [x] Workspace member management
+- [x] OWNER / EDITOR / VIEWER RBAC
+- [x] Project CRUD and archive
+- [x] Task CRUD
+- [x] Task assignment
+- [x] Task status, priority and due date
+- [x] Label CRUD and task labels
+- [x] Task comments
+- [x] Filtering and pagination
+- [x] Redis caching and cache invalidation
+- [x] Background assignment notification
+- [x] Swagger / ReDoc
+- [x] Docker Compose
+- [x] Ruff and Mypy quality checks
+
+## Architecture
+
+TaskHub follows a layered architecture:
+
+```text
+HTTP Request
+    ↓
+FastAPI Endpoint / Router
+    ↓
+Pydantic Schema
+    ↓
+Service
+    ↓
+Repository
+    ↓
+SQLAlchemy
+    ↓
+PostgreSQL
 ## Local setup
 
 Create and activate a virtual environment:
@@ -80,3 +120,14 @@ python -m pytest -v
 - Secrets are loaded from environment variables.
 - `.env`, private keys and certificates are ignored by Git.
 - Only `.env.example` with empty placeholders is public.
+## Continuous Integration
+
+GitHub Actions automatically validates every pull request with:
+
+- PostgreSQL 16
+- Redis 7
+- Alembic migrations
+- Ruff formatting
+- Ruff linting
+- Mypy strict type checking
+- Pytest integration tests
